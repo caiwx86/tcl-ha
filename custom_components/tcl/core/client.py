@@ -198,6 +198,7 @@ class TclClient:
             for raw in content['data']:
                 _LOGGER.debug('Device Info: {}'.format(raw))
                 device = TclDevice(self, raw)
+                device.is_control = "1"
                 # 暂时只支持微信小程序可控制设备
                 if device.is_control == "1":
                     await device.async_init()
