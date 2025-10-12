@@ -1,5 +1,5 @@
 {
-  "domain": "tcl-hass",
+  "domain": "tcl",
   "name": "Tcl",
   "version": "1.0.1",
   "documentation": "https://github.com/ndwzy/tcl-ha",
