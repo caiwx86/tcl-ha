@@ -37,6 +37,7 @@ CONTROIL_DEVICE_API = 'https://io.zx.tcljd.com/v1/control/property/{deviceId}'
 DEVICE_STATUS_API = 'https://io.zx.tcljd.com/v1/thing/status'
 GET_DIGITAL_MODEL_API = 'https://io.zx.tcljd.com/v1/tclplus/panel/rn-panel-config'
 GET_DEVICE_ATTRIBUTES_API = 'https://io.zx.tcljd.com/v1/dsltemplate/multi_identifier'
+GET_USER_DEVICES_API = 'https://io.zx.tcljd.com/v1/tclplus/user/user_devices'
 
 
 def random_str(length: int = 32) -> str:
@@ -281,6 +282,46 @@ class TclClient:
 
         return attributes
 
+    async def get_user_devices_with_identifiers(self) -> dict:
+        """
+        获取用户设备列表（包含identifiers信息，用于APP通道）
+        :return: 设备字典 {device_id: {device_info}}
+        """
+        api_headers = {
+            "Host": "io.zx.tcljd.com",
+            "accessToken": self._token,
+            "platform": "android",
+            "appVersion": "5.0.2",
+            "iotSdkVersion": "5.0.2"
+        }
+
+        try:
+            async with self._session.get(url=GET_USER_DEVICES_API, headers=api_headers) as response:
+                content = await response.json(content_type=None)
+                
+                if response.status != 200:
+                    _LOGGER.error("Get user devices for app channel failed - Status: {}".format(response.status))
+                    return {}
+                
+                # 检查业务状态
+                if content.get('success') == False or (content.get('code') not in ['0', 0, '200', 200, None] and content.get('success') != True):
+                    _LOGGER.error("Get user devices for app channel failed - {}".format(content.get('message', 'Unknown error')))
+                    return {}
+                
+                devices_data = content.get('data', [])
+                # 构建设备ID到设备信息的映射
+                devices_map = {}
+                for device_info in devices_data:
+                    device_id = device_info.get('deviceId')
+                    if device_id:
+                        devices_map[device_id] = device_info
+                
+                _LOGGER.debug("Got {} devices with identifiers from app channel API".format(len(devices_map)))
+                return devices_map
+        except Exception as e:
+            _LOGGER.exception("Get user devices for app channel exception: {}".format(str(e)))
+            return {}
+
     async def get_device_attributes_from_app_channel(self, device: 'TclDevice') -> list:
         """
         通过APP通道获取设备属性（使用multi_identifier API）
@@ -288,6 +329,34 @@ class TclClient:
         :param device: 设备对象
         :return: 属性列表
         """
+        # 先获取设备的identifiers信息
+        _LOGGER.debug("Device {} fetching identifiers from user devices API".format(device.id))
+        
+        # 获取带identifiers的设备列表
+        devices_map = await self.get_user_devices_with_identifiers()
+        device_info = devices_map.get(device.id)
+        
+        if not device_info:
+            _LOGGER.warning("Device {} not found in user devices API".format(device.id))
+            return []
+        
+        identifiers_list = device_info.get('identifiers', [])
+        _LOGGER.debug("Device {} has {} identifiers: {}".format(
+            device.id, 
+            len(identifiers_list),
+            json.dumps(identifiers_list[:5] if len(identifiers_list) > 5 else identifiers_list, ensure_ascii=False)
+        ))
+        
+        # 提取identifier名称列表
+        identifier_names = []
+        for item in identifiers_list:
+            identifier = item.get('identifier')
+            if identifier:
+                identifier_names.append(identifier)
+        
+        if not identifier_names:
+            _LOGGER.warning("Device {} has no valid identifiers, querying all properties".format(device.id))
+        
         api_headers = {
             "Host": "io.zx.tcljd.com",
             "accessToken": self._token,
@@ -297,12 +366,19 @@ class TclClient:
             "Content-Type": "application/json"
         }
 
+        # 构建请求体，如果有identifiers则包含，否则查询所有属性
+        product_info = {
+            'productKey': device.product_key,
+            'type': 'properties',
+            'version': '1.0'
+        }
+        
+        # 只有当有identifiers时才添加该字段
+        if identifier_names:
+            product_info['identifiers'] = identifier_names
+        
         request_body = {
-            'productMiotInfos': [{
-                'productKey': device.product_key,
-                'type': 'properties',
-                'version': '1.0'
-            }]
+            'productMiotInfos': [product_info]
         }
 
         _LOGGER.debug("Device {} app channel request - URL: {}".format(device.id, GET_DEVICE_ATTRIBUTES_API))
