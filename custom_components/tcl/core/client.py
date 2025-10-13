@@ -236,7 +236,10 @@ class TclClient:
                         json.dumps(content, ensure_ascii=False)
                     ))
                     return []
-
+            _LOGGER.debug("Device {} get digital model successful. response: {}".format(
+                productKey,
+                json.dumps(content, ensure_ascii=False)
+            ))
             return content['data']['pages']['home']
 
     async def get_digital_model_from_cache(self, device: TclDevice) -> list:
