@@ -307,6 +307,10 @@ class TclClient:
                     json.dumps(content, ensure_ascii=False)
                 ))
                 return {}
+            _LOGGER.debug("Device {} get digital snapshot data success. response: {}".format(
+                    deviceId,
+                    json.dumps(content, ensure_ascii=False)
+                ))
             return content['data']['status']
 
     async def listen_devices(self, targetDevices: List[TclDevice], signal: threading.Event):
