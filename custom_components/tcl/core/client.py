@@ -36,6 +36,7 @@ GET_MQTT_CONFIG_API = 'https://io.zx.tcljd.com/v1/auth/service/loadBalance'
 CONTROIL_DEVICE_API = 'https://io.zx.tcljd.com/v1/control/property/{deviceId}'
 DEVICE_STATUS_API = 'https://io.zx.tcljd.com/v1/thing/status'
 GET_DIGITAL_MODEL_API = 'https://io.zx.tcljd.com/v1/tclplus/panel/rn-panel-config'
+GET_DEVICE_ATTRIBUTES_API = 'https://io.zx.tcljd.com/v1/dsltemplate/multi_identifier'
 
 
 def random_str(length: int = 32) -> str:
@@ -201,7 +202,10 @@ class TclClient:
                 device = TclDevice(self, raw)
                 # 暂时只支持微信小程序可控制设备
                 if device.is_control == "1":
-                    await device.async_init()
+                    await device.async_init(app_channel=False)
+                    devices.append(device)
+                else:
+                    await device.async_init(app_channel=True)
                     devices.append(device)
                 # 后续若需支持其他设备需要适配APP下载的设备的配置包.zip文件，若有需要可自行扩充
             return devices
@@ -277,6 +281,51 @@ class TclClient:
         })
 
         return attributes
+
+    async def get_device_attributes_from_app_channel(self, device: 'TclDevice') -> list:
+        """
+        通过APP通道获取设备属性（使用multi_identifier API）
+        适用于微信小程序不支持的设备（device.is_control == "0"）
+        :param device: 设备对象
+        :return: 属性列表
+        """
+        api_headers = {
+            "Host": "io.zx.tcljd.com",
+            "accessToken": self._token,
+            "platform": "android",
+            "appVersion": "5.0.2",
+            "iotSdkVersion": "5.0.2",
+            "Content-Type": "application/json"
+        }
+
+        request_body = {
+            'productMiotInfos': [{
+                'productKey': device.product_key,
+                'type': 'properties',
+                'version': '1.0'
+            }]
+        }
+
+        try:
+            async with self._session.post(url=GET_DEVICE_ATTRIBUTES_API, headers=api_headers, json=request_body) as response:
+                content = await response.json(content_type=None)
+                self._assert_response_successful(content)
+                
+                data = content.get('data', [])
+                if not data or len(data) == 0:
+                    _LOGGER.warning("Device {} get attributes from app channel fail, no data returned".format(device.id))
+                    return []
+                
+                # 提取第一个产品的属性列表
+                properties = data[0].get('properties', [])
+                _LOGGER.debug("Device {} get attributes from app channel successful. properties count: {}".format(
+                    device.id,
+                    len(properties)
+                ))
+                return properties
+        except Exception as e:
+            _LOGGER.exception("Device {} get attributes from app channel failed: {}".format(device.id, str(e)))
+            return []
 
     async def get_device_snapshot_data(self, deviceId: str) -> dict:
         """

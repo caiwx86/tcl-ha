@@ -158,3 +158,168 @@ class V1SpecAttributeParser(TclAttributeParser, ABC):
         }
 
         return TclAttribute(attribute['identifier'], ATTR_NAME.get(attribute['identifier'],attribute['title']), Platform.SWITCH, options)
+
+
+class AppChannelAttributeParser(TclAttributeParser, ABC):
+    """
+    解析APP通道获取的属性数据
+    数据格式：properties数组，每个元素包含identifier, dataType, name等字段
+    """
+
+    def parse_attribute(self, attribute: dict) -> TclAttribute:
+        # 提取dataType信息
+        data_type_info = attribute.get('dataType', {})
+        data_type = data_type_info.get('type', '')
+        specs = data_type_info.get('specs', {})
+        access_mode = attribute.get('accessMode', 'rw')  # 默认为读写
+        
+        # 构建统一格式供解析
+        normalized_attribute = {
+            'identifier': attribute['identifier'],
+            'title': attribute.get('name', attribute['identifier']),
+            'type': data_type,
+            'specs': specs,
+            'description': attribute.get('name', ''),
+            'dataType': data_type_info,  # 保留原始dataType信息
+            'accessMode': access_mode
+        }
+        
+        # 只读属性统一作为传感器处理
+        if access_mode == 'r':
+            return self._parse_as_sensor_readonly(normalized_attribute)
+        
+        # 按钮处理（bool类型）
+        if 'bool' in data_type:
+            return self._parse_as_switch(normalized_attribute)
+        # 模式选择（enum类型）
+        if 'enum' in data_type:
+            return self._parse_as_select(normalized_attribute)
+        # 数值类型
+        if 'int' in data_type or 'double' in data_type or 'float' in data_type:
+            return self._parse_as_number(normalized_attribute)
+        # 数组类型
+        if 'array' in data_type:
+            return self._parse_as_sensor(normalized_attribute)
+        
+        return None
+
+    @staticmethod
+    def _parse_as_sensor_readonly(attribute):
+        """处理只读属性（传感器）"""
+        options = {}
+        ext = {}
+        data_type = attribute['type']
+        specs = attribute['specs']
+        
+        # 处理枚举类型的只读传感器
+        if 'enum' in data_type:
+            ext['value_comparison_table'] = specs
+            options['device_class'] = SensorDeviceClass.ENUM
+            options['options'] = list(specs.values())
+        # 处理布尔类型的只读传感器
+        elif 'bool' in data_type:
+            ext['value_comparison_table'] = specs
+        # 处理数值类型的只读传感器
+        elif 'int' in data_type or 'double' in data_type or 'float' in data_type:
+            unit = specs.get('unit', '')
+            if unit and unit != 'NA':
+                options['native_unit_of_measurement'] = unit
+        
+        return TclAttribute(
+            attribute['identifier'], 
+            ATTR_NAME.get(attribute['identifier'], attribute['title']), 
+            Platform.SENSOR, 
+            options, 
+            ext
+        )
+
+    @staticmethod
+    def _parse_as_sensor(attribute):
+        """处理传感器类型（array和其他只读类型）"""
+        options = {}
+        ext = {}
+        
+        data_type_info = attribute.get('dataType', {})
+        specs = data_type_info.get('specs', {})
+        
+        # 处理数组类型
+        if 'array' in attribute['type']:
+            item_info = specs.get('item', {})
+            item_specs = item_info.get('specs', {})
+            
+            # 如果是enum数组，保存枚举值映射
+            if item_info.get('type') == 'enum':
+                ext['value_comparison_table'] = item_specs
+                options['device_class'] = SensorDeviceClass.ENUM
+                options['options'] = list(item_specs.values())
+        
+        return TclAttribute(
+            attribute['identifier'], 
+            ATTR_NAME.get(attribute['identifier'], attribute['title']), 
+            Platform.SENSOR, 
+            options, 
+            ext
+        )
+
+    @staticmethod
+    def _parse_as_number(attribute):
+        """处理数值类型"""
+        specs = attribute['specs']
+        options = {
+            'native_min_value': float(specs.get('min', 0)),
+            'native_max_value': float(specs.get('max', 100)),
+            'native_step': float(specs.get('step', 1))
+        }
+        
+        # 处理单位
+        unit = specs.get('unit', '')
+        if unit and unit != 'NA':
+            options['native_unit_of_measurement'] = unit
+        
+        return TclAttribute(
+            attribute['identifier'], 
+            ATTR_NAME.get(attribute['identifier'], attribute['title']), 
+            Platform.NUMBER, 
+            options
+        )
+
+    @staticmethod
+    def _parse_as_select(attribute):
+        """处理枚举选择类型"""
+        value_comparison_table = {}
+        options_list = []
+        
+        specs = attribute['specs']
+        for key, value in specs.items():
+            value_comparison_table[str(key)] = value
+            options_list.append(value)
+
+        ext = {
+            'value_comparison_table': specs
+        }
+
+        options = {
+            'options': options_list
+        }
+
+        return TclAttribute(
+            attribute['identifier'], 
+            ATTR_NAME.get(attribute['identifier'], attribute['title']), 
+            Platform.SELECT, 
+            options, 
+            ext
+        )
+
+    @staticmethod
+    def _parse_as_switch(attribute):
+        """处理开关类型"""
+        options = {
+            'device_class': SwitchDeviceClass.SWITCH
+        }
+
+        return TclAttribute(
+            attribute['identifier'], 
+            ATTR_NAME.get(attribute['identifier'], attribute['title']), 
+            Platform.SWITCH, 
+            options
+        )

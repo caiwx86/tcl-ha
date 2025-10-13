@@ -1,0 +1,484 @@
+[
+  {
+    "productKey": "11150205053",
+    "version": "V3.0.29",
+    "properties": [
+      {
+        "productKey": null,
+        "identifier": "coldFreezeTempC",
+        "dataType": {
+          "type": "int",
+          "mappingType": "int",
+          "specs": {
+            "max": "-15",
+            "min": "-24",
+            "step": "1",
+            "unit": "℃",
+            "unitName": "摄氏度"
+          }
+        },
+        "name": "冷冻室温度",
+        "accessMode": "rw",
+        "required": true,
+        "aliasMap": {
+          "aliasId": "coldFreezeTempC",
+          "aliasName": "冷冻室温度"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "coldStorageTempC",
+        "dataType": {
+          "type": "int",
+          "mappingType": "int",
+          "specs": {
+            "max": "8",
+            "min": "2",
+            "step": "1",
+            "unit": "℃",
+            "unitName": "摄氏度"
+          }
+        },
+        "name": "冷藏室温度",
+        "accessMode": "rw",
+        "required": true,
+        "aliasMap": {
+          "aliasId": "coldStorageTempC",
+          "aliasName": "冷藏室温度"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "envTemp",
+        "dataType": {
+          "type": "int",
+          "mappingType": "int",
+          "specs": {
+            "max": "50",
+            "min": "-50",
+            "step": "1",
+            "unit": "℃",
+            "unitName": "摄氏度"
+          }
+        },
+        "name": "环境温度",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "envTemp",
+          "aliasName": "环境温度"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "deepFreezeMode",
+        "dataType": {
+          "type": "enum",
+          "mappingType": "enum",
+          "specs": {
+            "0": "关闭",
+            "1": "深冷"
+          }
+        },
+        "name": "深冷模式",
+        "accessMode": "rw",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "deepFreezeMode",
+          "aliasName": "深冷模式"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "childLock",
+        "dataType": {
+          "type": "bool",
+          "mappingType": "bool",
+          "specs": {
+            "0": "关闭",
+            "1": "打开"
+          }
+        },
+        "name": "童锁",
+        "accessMode": "rw",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "childLock",
+          "aliasName": "童锁"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "quickColdMode",
+        "dataType": {
+          "type": "bool",
+          "mappingType": "bool",
+          "specs": {
+            "0": "关闭",
+            "1": "打开"
+          }
+        },
+        "name": "速冷模式",
+        "accessMode": "rw",
+        "required": true,
+        "aliasMap": {
+          "aliasId": "quickColdMode",
+          "aliasName": "速冷模式"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "powerSave",
+        "dataType": {
+          "type": "bool",
+          "mappingType": "bool",
+          "specs": {
+            "0": "关闭",
+            "1": "打开"
+          }
+        },
+        "name": "智能模式",
+        "accessMode": "rw",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "powerSave",
+          "aliasName": "智能模式"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "shutColdStrtemp",
+        "dataType": {
+          "type": "bool",
+          "mappingType": "bool",
+          "specs": {
+            "0": "打开",
+            "1": "关闭"
+          }
+        },
+        "name": "冷藏室开/关",
+        "accessMode": "rw",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "shutColdStrtemp",
+          "aliasName": "冷藏室开/关"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "babyModeSwitch",
+        "dataType": {
+          "type": "bool",
+          "mappingType": "bool",
+          "specs": {
+            "0": "关闭",
+            "1": "打开"
+          }
+        },
+        "name": "母婴模式",
+        "accessMode": "rw",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "babyModeSwitch",
+          "aliasName": "母婴模式"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "IonSterilization",
+        "dataType": {
+          "type": "int",
+          "mappingType": "int",
+          "specs": {
+            "max": "100",
+            "min": "0",
+            "step": "1",
+            "unit": "NA",
+            "unitName": "NA"
+          }
+        },
+        "name": "杀菌进程",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "IonSterilization",
+          "aliasName": "杀菌进程"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "envHumidity",
+        "dataType": {
+          "type": "int",
+          "mappingType": "int",
+          "specs": {
+            "max": "100",
+            "min": "1",
+            "step": "1",
+            "unit": "NA",
+            "unitName": "NA"
+          }
+        },
+        "name": "环境湿度",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "envHumidity",
+          "aliasName": "环境湿度"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "drawerMode",
+        "dataType": {
+          "type": "enum",
+          "mappingType": "enum",
+          "specs": {
+            "2": "4℃",
+            "3": "-1℃",
+            "4": "-3℃"
+          }
+        },
+        "name": "变温空间/磁润保鲜模式",
+        "accessMode": "rw",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "drawerMode",
+          "aliasName": "变温空间/磁润保鲜模式"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "leftUpDoorStatus",
+        "dataType": {
+          "type": "bool",
+          "mappingType": "bool",
+          "specs": {
+            "0": "关闭",
+            "1": "打开"
+          }
+        },
+        "name": "左上门状态",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "leftUpDoorStatus",
+          "aliasName": "左上门状态"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "rightDownDoorStatus",
+        "dataType": {
+          "type": "bool",
+          "mappingType": "bool",
+          "specs": {
+            "0": "关闭",
+            "1": "打开"
+          }
+        },
+        "name": "右下门状态",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "rightDownDoorStatus",
+          "aliasName": "右下门状态"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "rightUpDoorStatus",
+        "dataType": {
+          "type": "bool",
+          "mappingType": "bool",
+          "specs": {
+            "0": "关闭",
+            "1": "打开"
+          }
+        },
+        "name": "右上门状态",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "rightUpDoorStatus",
+          "aliasName": "右上门状态"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "leftDownDoorStatus",
+        "dataType": {
+          "type": "bool",
+          "mappingType": "bool",
+          "specs": {
+            "0": "关闭",
+            "1": "打开"
+          }
+        },
+        "name": "左下门状态",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "leftDownDoorStatus",
+          "aliasName": "左下门状态"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "currentColdFreezeTempC",
+        "dataType": {
+          "type": "double",
+          "mappingType": "int32_100",
+          "specs": {
+            "max": "50",
+            "min": "-100",
+            "step": "0.5",
+            "unit": "°C",
+            "unitName": "摄氏度"
+          }
+        },
+        "name": "冷冻室实际温度",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "currentColdFreezeTempC",
+          "aliasName": "冷冻室实际温度"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "currentColdStorageTempC",
+        "dataType": {
+          "type": "double",
+          "mappingType": "int32_100",
+          "specs": {
+            "max": "50",
+            "min": "-50",
+            "step": "0.5",
+            "unit": "°C",
+            "unitName": "摄氏度"
+          }
+        },
+        "name": "冷藏室实际温度",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "currentColdStorageTempC",
+          "aliasName": "冷藏室实际温度"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "currentColdStorageDrawerTempC",
+        "dataType": {
+          "type": "double",
+          "mappingType": "int32_100",
+          "specs": {
+            "max": "50",
+            "min": "-50",
+            "step": "0.5",
+            "unit": "°C",
+            "unitName": "摄氏度"
+          }
+        },
+        "name": "冷藏抽屉实际温度",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "currentColdStorageDrawerTempC",
+          "aliasName": "冷藏抽屉实际温度"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "defrostingStatus",
+        "dataType": {
+          "type": "bool",
+          "mappingType": "bool",
+          "specs": {
+            "0": "化霜关闭",
+            "1": "化霜打开"
+          }
+        },
+        "name": "化霜状态",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "defrostingStatus",
+          "aliasName": "化霜状态"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "compressorFrequency",
+        "dataType": {
+          "type": "int",
+          "mappingType": "int",
+          "specs": {
+            "max": "2000",
+            "min": "0",
+            "step": "1",
+            "unit": "NA",
+            "unitName": "NA"
+          }
+        },
+        "name": "压缩机运行频率",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "compressorFrequency",
+          "aliasName": "压缩机运行频率"
+        }
+      },
+      {
+        "productKey": null,
+        "identifier": "errorCode",
+        "dataType": {
+          "type": "array",
+          "mappingType": "array-enum",
+          "specs": {
+            "item": {
+              "specs": {
+                "1": "E0 冷藏传感器异常",
+                "2": "E2 变温传感器异常",
+                "3": "E4 冷冻传感器异常",
+                "4": "E5 冷冻蒸发传感器异常",
+                "5": "E6 环境温度传感器异常",
+                "6": "EU 环境湿度传感器异常",
+                "7": "EC 主显板通信异常",
+                "8": "EC 串口通信异常",
+                "9": "EF 冷冻风扇异常",
+                "10": "EF 冷凝风扇异常",
+                "11": "EF 冷藏风扇异常",
+                "12": "EF 左变温风扇异常",
+                "13": "E0 冷藏氛围传感器左上异常",
+                "14": "E0 冷藏氛围传感器左下异常",
+                "15": "E0 冷藏氛围传感器右上异常",
+                "16": "E0 冷藏氛围传感器右下异常",
+                "17": "E0 冷藏室抽屉温度传感器异常",
+                "18": "E1 冷藏蒸发传感器异常",
+                "19": "E5 变温蒸发传感器异常",
+                "20": "Eg 气味传感器异常",
+                "21": "EB 冷藏触控通信状态异常",
+                "22": "E2 右变温传感器异常",
+                "23": "E5 右变温蒸发传感器异常",
+                "24": "EF 右变温风扇异常",
+                "25": "ED 冷冻触控通讯状态异常",
+                "27": "E0 保鲜舱传感器异常"
+              },
+              "type": "enum"
+            },
+            "size": "26"
+          }
+        },
+        "name": "故障信息",
+        "accessMode": "r",
+        "required": false,
+        "aliasMap": {
+          "aliasId": "errorCode",
+          "aliasName": "故障信息"
+        }
+      }
+    ]
+  }
+]
