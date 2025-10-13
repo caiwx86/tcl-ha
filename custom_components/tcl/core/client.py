@@ -198,7 +198,6 @@ class TclClient:
             devices = []
             for raw in content['data']:
                 _LOGGER.debug('Device Info: {}'.format(raw))
-                raw['weChatControl'] = "1"
                 device = TclDevice(self, raw)
                 # 暂时只支持微信小程序可控制设备
                 if device.is_control == "1":
@@ -306,25 +305,58 @@ class TclClient:
             }]
         }
 
+        _LOGGER.debug("Device {} app channel request - URL: {}".format(device.id, GET_DEVICE_ATTRIBUTES_API))
+        _LOGGER.debug("Device {} app channel request - Headers: {}".format(device.id, {k: v if k != 'accessToken' else v[:20]+'...' for k, v in api_headers.items()}))
+        _LOGGER.debug("Device {} app channel request - Body: {}".format(device.id, json.dumps(request_body, ensure_ascii=False)))
+
         try:
             async with self._session.post(url=GET_DEVICE_ATTRIBUTES_API, headers=api_headers, json=request_body) as response:
-                content = await response.json(content_type=None)
+                _LOGGER.debug("Device {} app channel response - Status: {}".format(device.id, response.status))
+                
+                response_text = await response.text()
+                _LOGGER.debug("Device {} app channel response - Raw text: {}".format(device.id, response_text))
+                
+                try:
+                    content = json.loads(response_text)
+                except json.JSONDecodeError as je:
+                    _LOGGER.error("Device {} app channel response JSON decode error: {}".format(device.id, str(je)))
+                    return []
+                
+                _LOGGER.debug("Device {} app channel response - Parsed JSON: {}".format(device.id, json.dumps(content, ensure_ascii=False)))
+                
+                # 检查响应状态
+                if response.status != 200:
+                    _LOGGER.error("Device {} app channel HTTP error - Status: {}, Content: {}".format(
+                        device.id, response.status, content
+                    ))
+                    return []
+                
                 self._assert_response_successful(content)
                 
                 data = content.get('data', [])
                 if not data or len(data) == 0:
-                    _LOGGER.warning("Device {} get attributes from app channel fail, no data returned".format(device.id))
+                    _LOGGER.warning("Device {} app channel fail - Response structure: success={}, code={}, message={}, data={}".format(
+                        device.id,
+                        content.get('success'),
+                        content.get('code'),
+                        content.get('message'),
+                        data
+                    ))
                     return []
                 
                 # 提取第一个产品的属性列表
                 properties = data[0].get('properties', [])
-                _LOGGER.debug("Device {} get attributes from app channel successful. properties count: {}".format(
+                _LOGGER.info("Device {} app channel successful - {} attributes fetched".format(
                     device.id,
                     len(properties)
                 ))
+                _LOGGER.debug("Device {} app channel attributes sample: {}".format(
+                    device.id, 
+                    json.dumps(properties[:3] if len(properties) > 3 else properties, ensure_ascii=False)
+                ))
                 return properties
         except Exception as e:
-            _LOGGER.exception("Device {} get attributes from app channel failed: {}".format(device.id, str(e)))
+            _LOGGER.exception("Device {} app channel exception: {}".format(device.id, str(e)))
             return []
 
     async def get_device_snapshot_data(self, deviceId: str) -> dict:
