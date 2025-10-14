@@ -4,7 +4,7 @@ from typing import List
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from custom_components.tcl.const import FILTER_TYPE_EXCLUDE, FILTER_TYPE_INCLUDE
+from custom_components.tcl_home_unofficial.const import FILTER_TYPE_EXCLUDE, FILTER_TYPE_INCLUDE
 
 
 class AccountConfig:
