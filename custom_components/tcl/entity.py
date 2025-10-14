@@ -71,11 +71,13 @@ class TclAbstractEntity(Entity, ABC):
         # 监听数据变化事件
         def data_callback(event):
             if event.data['deviceId'] == self._device.id:
-                self._attributes_data = event.data['attributes']
+                # 先更新设备级别的 snapshot_data（增量合并）
                 device_data = self._device.attribute_snapshot_data
                 for key, value in event.data['attributes'].items():
                     device_data[str(key)] = value
                 self._device.update_attribute_snapshot_data(device_data)
+                # 然后使用完整的 snapshot_data，保证所有属性都存在
+                self._attributes_data = self._device.attribute_snapshot_data
             self._update_value()
             self.schedule_update_ha_state()
 
@@ -92,11 +94,13 @@ class TclAbstractEntity(Entity, ABC):
             if(self.entity_id==e.data['entityId']):
                 # _LOGGER.warning('_send_command' + str(e.data['attributes']) + '_attr_name' + self._attr_name + 'entity_id' + self.entity_id)
                 await self._client.send_command(self._client.getSession,self._client.getToken,e.data['deviceId'], e.data['attributes'])
-                # 直接刷新属性状状
+                # 直接刷新属性状态（增量合并）
                 device_data = self._device.attribute_snapshot_data
                 for key, value in e.data['attributes'].items():
                     device_data[str(key)] = value
-                self._attributes_data = device_data
+                self._device.update_attribute_snapshot_data(device_data)
+                # 使用完整的 snapshot_data
+                self._attributes_data = self._device.attribute_snapshot_data
                 self._update_value()
                 self.schedule_update_ha_state()
         self._listen_cancel.append(listen_event(self.hass, EVENT_DEVICE_CONTROL, control_callback))

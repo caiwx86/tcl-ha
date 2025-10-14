@@ -25,7 +25,9 @@ ATTR_NAME = {
     "selfLearn": "自学习",
     "selfClean": "蒸发器清洁",
     "PTC": "电辅热",
-    "horizontalWind": "左右扫风"
+    "horizontalWind": "左右扫风",
+    "shutColdStrtemp": "假日模式",
+    "drawerMode": "变温空间模式"
 }
 
 def try_read_as_bool(value):

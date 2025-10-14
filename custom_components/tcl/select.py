@@ -39,7 +39,7 @@ class TclSelect(TclAbstractEntity, SelectEntity):
     def select_option(self, option: str) -> None:
         #这里需要通过option反查key
         key = get_key_by_value(self._attribute.ext.get('value_comparison_table'),option)
-        if key:
+        if key is not None:
             self._send_command({
                 self._attribute.key: key
             })

@@ -1,7 +1,7 @@
 import logging
 from abc import abstractmethod, ABC
 
-from homeassistant.components.sensor import SensorDeviceClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.components.switch import SwitchDeviceClass
 from homeassistant.const import Platform
 
@@ -214,13 +214,19 @@ class AppChannelAttributeParser(TclAttributeParser, ABC):
         # 处理枚举类型的只读传感器
         if 'enum' in data_type:
             ext['value_comparison_table'] = specs
+            ext['mapping_type'] = 'enum'
+            ext['mapping'] = specs
             options['device_class'] = SensorDeviceClass.ENUM
             options['options'] = list(specs.values())
         # 处理布尔类型的只读传感器
         elif 'bool' in data_type:
             ext['value_comparison_table'] = specs
+            ext['mapping_type'] = 'enum'
+            ext['mapping'] = specs
         # 处理数值类型的只读传感器
         elif 'int' in data_type or 'double' in data_type or 'float' in data_type:
+            # 设置state_class以支持历史记录和曲线图
+            options['state_class'] = SensorStateClass.MEASUREMENT
             unit = specs.get('unit', '')
             if unit and unit != 'NA':
                 options['native_unit_of_measurement'] = unit

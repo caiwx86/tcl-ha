@@ -32,10 +32,32 @@ class TclSensor(TclAbstractEntity, SensorEntity):
 
     def _update_value(self):
         try:
-            values = self._attributes_data.get(self._attribute.key, {})
-            if not values:
-                self._attr_native_value = "No data"
+            values = self._attributes_data.get(self._attribute.key, None)
+            if values is None:
+                self._attr_native_value = None
                 self._attr_extra_state_attributes = {}
+                return
+            
+            # 如果values不是字典，而是简单数值
+            if not isinstance(values, dict):
+                ext = self._attribute.ext
+                # 检查是否有映射配置（如bool类型的0/1映射到关闭/打开）
+                if ext.get('mapping_type') == 'enum' and 'mapping' in ext:
+                    mapping = ext.get('mapping', {})
+                    str_value = str(values)
+                    if str_value in mapping:
+                        self._attr_native_value = mapping[str_value]
+                        self._attr_extra_state_attributes = {
+                            "raw_data": values,
+                            "mapped_value": mapping[str_value]
+                        }
+                    else:
+                        self._attr_native_value = values
+                        self._attr_extra_state_attributes = {"raw_data": values}
+                else:
+                    # 没有映射配置，直接使用原始值
+                    self._attr_native_value = values
+                    self._attr_extra_state_attributes = {"raw_data": values}
                 return
                 
             ext = self._attribute.ext
