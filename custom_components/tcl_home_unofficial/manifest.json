@@ -1,7 +1,7 @@
 {
-  "domain": "tcl",
+  "domain": "tcl_home_unofficial",
   "name": "Tcl",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "documentation": "https://github.com/forrestsocool/tcl",
   "issue_tracker": "https://github.com/forrestsocool/tcl/issues",
   "config_flow": true,
@@ -14,6 +14,5 @@
   "codeowners": [
     "@ndmax",
     "@forrestsocool"
-  ],
-  "brand": "tcl_home_unofficial"
+  ]
 }

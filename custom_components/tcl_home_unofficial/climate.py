@@ -20,6 +20,7 @@ from homeassistant.core import HomeAssistant
 from .core.attribute import TclAttribute
 from .core.device import TclDevice
 from .entity import TclAbstractEntity
+from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -56,8 +57,7 @@ REVERSE_FAN_SPEED_MAP = {v: k for k, v in FAN_SPEED_MAP.items()}
 
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, async_add_entities) -> None:
     """设置 TCL 空调实体"""
-    domain = "tcl"
-    devices = hass.data[domain]["devices"]
+    devices = hass.data[DOMAIN]["devices"]
 
     entities = []
     for device in devices:
