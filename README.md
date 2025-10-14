@@ -1,12 +1,11 @@
-# TCL空调
-https://bbs.hassbian.com/thread-29746-1-1.html
-本插件可将TCL空调设备接入HomeAssistant，理论上支持所有小程序设备。
-主要用来适配本人的小蓝鸟空调，小程序不支持的设备需要获取设备zip配置文件进行适配，工作量大且手头也没那么多tcl设备所以目前不准备适配。
-目前手头家居大多都换上小米设备了，不出问题的话可能较长时间都不会更新
+# tcl_home_unofficial
+
+本插件在[ndwzy](https://github.com/ndwzy/tcl-ha) 的基础上，进行了一些修改， 可将TCL空调设备、TCL冰箱设备等接入HomeAssistant，理论上支持所有TCL能够被小程序或者APP控制的设备。
 
 使用抓包工具抓到小程序登录时的account_id和refreshToken即可
 
 感谢[banto6](https://github.com/banto6/haier)提供的参考
+
 ## 已支持实体
 - Switch
 - Number
