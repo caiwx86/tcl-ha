@@ -5,6 +5,7 @@
 使用抓包工具抓到小程序登录时的account_id和refreshToken即可
 
 感谢[banto6](https://github.com/banto6/haier)提供的参考
+感谢[ndwzy](https://github.com/ndwzy/tcl-ha)的贡献
 
 ## 已支持实体
 - Switch
